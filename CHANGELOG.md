@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.5](https://github.com/geeknonerd/stuntdouble/compare/v1.9.4...v1.9.5) - 2026-12-07
+
+### Other
+
+- *(deps)* bump the actions group with 4 updates ([#259](https://github.com/geeknonerd/stuntdouble/pull/259))
+
 ## [1.9.4](https://github.com/geeknonerd/stuntdouble/compare/v1.9.3...v1.9.4) - 2026-12-07
 
 ### Fixed
