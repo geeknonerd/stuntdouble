@@ -799,8 +799,8 @@ fn agent() -> ureq::Agent {
         cell.get_or_init(|| {
             // Platform roots + the platform verifier keep TLS trust anchored to
             // the host store (and to enterprise proxies) without bundling a
-            // separately licensed root data set. Ring is the crypto provider.
-            let crypto = std::sync::Arc::new(rustls::crypto::ring::default_provider());
+            // separately licensed root data set. ureq falls back to Ring when
+            // no process-wide rustls crypto provider is installed.
             ureq::Agent::config_builder()
                 .http_status_as_error(false)
                 .max_redirects(0)
@@ -809,7 +809,6 @@ fn agent() -> ureq::Agent {
                     ureq::tls::TlsConfig::builder()
                         .provider(ureq::tls::TlsProvider::Rustls)
                         .root_certs(ureq::tls::RootCerts::PlatformVerifier)
-                        .unversioned_rustls_crypto_provider(crypto)
                         .build(),
                 )
                 .build()
