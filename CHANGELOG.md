@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.9.4](https://github.com/geeknonerd/stuntdouble/compare/v1.9.3...v1.9.4) - 2026-12-07
 
+### Fixed
+
+- *(deps)* upgrade url to 2.5.9 and pin-project-lite to 0.2.19 ([#255](https://github.com/geeknonerd/stuntdouble/pull/255))
+
 ### Other
 
 - *(deps)* bump debian from `734a72b` to `e67eeea` ([#251](https://github.com/geeknonerd/stuntdouble/pull/251))
