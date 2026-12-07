@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.4](https://github.com/geeknonerd/stuntdouble/compare/v1.9.3...v1.9.4) - 2026-12-07
+
+### Other
+
+- *(deps)* bump debian from `734a72b` to `e67eeea` ([#251](https://github.com/geeknonerd/stuntdouble/pull/251))
+- *(deps)* bump the patch group across 1 directory with 6 updates ([#256](https://github.com/geeknonerd/stuntdouble/pull/256))
+
 ## [1.9.3](https://github.com/geeknonerd/stuntdouble/compare/v1.9.2...v1.9.3) - 2026-11-16
 
 ### Fixed
