@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Other
 
+- *(deps)* bump hyper from 1.12.0 to 1.13.0 ([#265](https://github.com/geeknonerd/stuntdouble/pull/265))
 - *(deps)* bump windows-sys from 0.61.2 to 0.101.0 ([#264](https://github.com/geeknonerd/stuntdouble/pull/264))
 - *(deps)* bump rlimit from 0.11.0 to 0.12.0 ([#263](https://github.com/geeknonerd/stuntdouble/pull/263))
 
