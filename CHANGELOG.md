@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- *(deps)* upgrade serde_json to 1.0.157, fixing the RustSec advisory reported on #262
+
 ## [1.9.5](https://github.com/geeknonerd/stuntdouble/compare/v1.9.4...v1.9.5) - 2026-12-07
 
 ### Other
