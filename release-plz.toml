@@ -19,4 +19,8 @@ git_only = true
 # version PR: the listed commit types, any `deps` scope, and any breaking
 # change. docs/ci/test/chore merges land in the changelog of the next real
 # release instead of cutting a patch release of their own.
-release_commits = '^(feat|fix|perf|refactor|security|build)(\(.+\))?!?:|^[a-z]+\(deps[^)]*\)!?:|^[a-z]+(\(.+\))?!:'
+# release-plz also synthesizes `chore: update Cargo.lock dependencies` when a
+# lockfile-only dependency change leaves no commit touching package files; that
+# entry must match or transitive upgrades (including security fixes) never
+# reach a version PR.
+release_commits = '^(feat|fix|perf|refactor|security|build)(\(.+\))?!?:|^[a-z]+\(deps[^)]*\)!?:|^[a-z]+(\(.+\))?!:|^chore: update Cargo\.lock dependencies$'
