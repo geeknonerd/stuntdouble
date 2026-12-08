@@ -66,7 +66,7 @@ rlimit = "0.11"
 # `JOBOBJECT_EXTENDED_LIMIT_INFORMATION` crate-private), so bind the four
 # kernel32 calls directly; src/windows_job.rs is the reviewed `unsafe` surface.
 [target.'cfg(windows)'.dependencies]
-windows-sys = { version = "0.61", features = [
+windows-sys = { version = "0.101", features = [
   "Win32_Foundation",
   "Win32_Security",
   "Win32_System_JobObjects",
