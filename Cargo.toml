@@ -59,7 +59,7 @@ inherits = "release"
 lto = "thin"
 
 [target.'cfg(target_os = "linux")'.dependencies]
-rlimit = "0.11"
+rlimit = "0.12"
 
 # Windows bounds each script worker from the parent's side with a Job Object.
 # No safe crate exposes the process memory cap (win32job 2.0.3 keeps its
