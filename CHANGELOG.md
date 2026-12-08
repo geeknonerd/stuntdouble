@@ -12,14 +12,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - *(release)* trigger version PR for lockfile dependency updates ([#267](https://github.com/geeknonerd/stuntdouble/pull/267))
+- *(deps)* upgrade serde_json to 1.0.157, fixing the RustSec advisory reported on #262
 
 ### Other
 
 - *(release)* keep actions and spike updates out of version PRs ([#261](https://github.com/geeknonerd/stuntdouble/pull/261))
-
-### Fixed
-
-- *(deps)* upgrade serde_json to 1.0.157, fixing the RustSec advisory reported on #262
 
 ## [1.9.5](https://github.com/geeknonerd/stuntdouble/compare/v1.9.4...v1.9.5) - 2026-12-07
 
