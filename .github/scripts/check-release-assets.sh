@@ -29,7 +29,8 @@ required_assets() {
   printf '%s\n' \
     "SHA256SUMS" \
     "stuntdouble-${version}.cdx.json" \
-    "stuntdouble-${version}-image.txt"
+    "stuntdouble-${version}-image.txt" \
+    "stuntdouble-image.txt"
 }
 
 check() {
@@ -71,6 +72,7 @@ stuntdouble-x86_64-unknown-linux-gnu.tar.gz
 SHA256SUMS
 stuntdouble-0.5.2.cdx.json
 stuntdouble-0.5.2-image.txt
+stuntdouble-image.txt
 EOF
 
   if ! check "$plan" "$actual" 0.5.2; then

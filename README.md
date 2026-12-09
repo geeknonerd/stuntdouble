@@ -156,12 +156,15 @@ root = "./files"
 Keep the referenced `files/` directory and route scripts in the same project directory as `stuntdouble.toml`. From a macOS or Linux shell in that directory, run:
 
 ```sh
+image_ref="$(curl -fsSL https://github.com/geeknonerd/stuntdouble/releases/latest/download/stuntdouble-image.txt)"
+docker pull "$image_ref"
+docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$image_ref"
 docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD:/etc/stuntdouble:ro" \
-  ghcr.io/geeknonerd/stuntdouble:v1.9.7
+  "$image_ref"
 ```
 
-The image reads `/etc/stuntdouble/stuntdouble.toml` and serves on port `8080`.
+`stuntdouble-image.txt` is attached to every release and always refers to that release's `name@sha256:...` image. The `docker inspect` check stops if the local image does not match the published digest. The image reads `/etc/stuntdouble/stuntdouble.toml` and serves on port `8080`.
 
 ### Build from source (contributors)
 

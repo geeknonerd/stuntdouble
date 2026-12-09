@@ -26,7 +26,7 @@ Stunt Double 面向 CI 与本地开发，使用者需要可信的二进制与容
 
 签名从 GitHub artifact attestation 开始；只有出现离线验证需求时才引入 Sigstore/cosign。
 
-容器镜像使用多阶段构建与最小运行时镜像。tag 与 digest 都要发布；`latest` 绝不作为唯一引用。
+容器镜像使用多阶段构建与最小运行时镜像。tag 与 digest 都要发布；每个 Release 附带固定名 `stuntdouble-image.txt`，内容为该版本的 `name@sha256:...` 引用，供文档通过 `releases/latest/download/` 稳定读取。不发布可变的 `latest` 镜像标签，文档也不得只写 tag 而不写 digest。
 
 发布失败不覆盖已有产物，修复问题后发布新版本。只有 crates.io 发布损坏时才用 `cargo yank`。
 
@@ -81,7 +81,7 @@ T9 的发布工作流已落地，执行时补充以下约束：
 
 「T9 实施修订」曾把资产清单单一来源列为后续硬化项。现落地为：
 
-- `release-extras` 的必需资产断言不再硬编码文件名：`.github/scripts/check-release-assets.sh` 从 dist manifest（plan job 的 `artifacts` 字段）派生全部 dist 产物，仅静态声明 release-extras 自产资产（`SHA256SUMS`、`stuntdouble-<version>.cdx.json`、`stuntdouble-<version>-image.txt`）。
+- `release-extras` 的必需资产断言不再硬编码文件名：`.github/scripts/check-release-assets.sh` 从 dist manifest（plan job 的 `artifacts` 字段）派生全部 dist 产物，仅静态声明 release-extras 自产资产（`SHA256SUMS`、`stuntdouble-<version>.cdx.json`、`stuntdouble-<version>-image.txt`、`stuntdouble-image.txt`）。
 - 新增受支持 `apiVersion` 的类型定义或新资产类别无需再编辑工作流内的清单；dist manifest 未声明任何产物时 fail closed。
 - `ci.yml` 的 `test` job 运行脚本 `--self-test`：新声明产物随发布附加时通过、缺失时失败。
 
