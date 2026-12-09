@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.8](https://github.com/geeknonerd/stuntdouble/compare/v1.9.7...v1.9.8) - 2026-12-09
+
+### Fixed
+
+- *(deps)* upgrade serde to 1.0.230 ([#271](https://github.com/geeknonerd/stuntdouble/pull/271))
+
+### Other
+
+- update container tag and remove duplicate README line ([#270](https://github.com/geeknonerd/stuntdouble/pull/270))
+- *(actions)* bump release-plz/action ([#266](https://github.com/geeknonerd/stuntdouble/pull/266))
+
 ## [1.9.7](https://github.com/geeknonerd/stuntdouble/compare/v1.9.6...v1.9.7) - 2026-12-08
 
 ### Other
