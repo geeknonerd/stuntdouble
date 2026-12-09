@@ -158,7 +158,7 @@ Keep the referenced `files/` directory and route scripts in the same project dir
 ```sh
 docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD:/etc/stuntdouble:ro" \
-  ghcr.io/geeknonerd/stuntdouble:v1.0.3
+  ghcr.io/geeknonerd/stuntdouble:v1.9.7
 ```
 
 The image reads `/etc/stuntdouble/stuntdouble.toml` and serves on port `8080`.
@@ -225,4 +225,3 @@ Do not report vulnerabilities in a public issue. Use GitHub private vulnerabilit
 ## License
 
 Dual-licensed under either of [Apache-2.0](LICENSE-APACHE) or [MIT](LICENSE-MIT); you may choose either. Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in this project is dual-licensed as above, without additional terms or conditions.
- Host cryptography (`ctx.crypto.randomBytes`, `sha256`, `hmacSha256`, `timingSafeEqual`) with secure random, SHA-256, HMAC-SHA256, and constant-time comparison.
