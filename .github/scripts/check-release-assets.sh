@@ -96,6 +96,22 @@ EOF
     return 1
   fi
 
+  # The stable image reference is missing from an otherwise complete release.
+  cat > "$actual" <<'EOF'
+ctx-api-v1.d.ts
+ctx-api-v2.d.ts
+stuntdouble-x86_64-unknown-linux-gnu.tar.gz
+SHA256SUMS
+stuntdouble-0.5.2.cdx.json
+stuntdouble-0.5.2-image.txt
+EOF
+
+  if check "$plan" "$actual" 0.5.2; then
+    echo "self-test: a missing stable image reference must fail" >&2
+    rm -rf "$tmp"
+    return 1
+  fi
+
   rm -rf "$tmp"
   echo "self-test passed"
 }

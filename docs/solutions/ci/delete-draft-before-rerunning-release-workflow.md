@@ -34,8 +34,8 @@ Stunt Double 的 cargo-dist 发布采用全程 draft 编排。`dist-workspace.to
 
 1. 该 job 先从当前 run 下载 dist artifacts（`.github/workflows/release-extras.yml:48-53`）。
 2. 然后调用 `.github/scripts/ensure-draft-release.sh` 创建或接受 draft。脚本在缺失时用 plan manifest 的标题和正文创建 draft（`.github/scripts/ensure-draft-release.sh:36-51`），已存在 draft 时直接继续，Release 已公开时拒绝操作（`.github/scripts/ensure-draft-release.sh:26-33`；调用点 `.github/workflows/release-extras.yml:55-63`）。
-3. 随后生成 CycloneDX SBOM，把当前 run 生成的 checksum 汇总文件 `sha256.sum` 复制成 `SHA256SUMS` 并附加这两个 extras，再解析、验证和记录 GHCR 镜像 digest。三个 extras 资产不是无条件覆盖。`SHA256SUMS` 只在 draft 上不存在同名资产时上传，同名时输出“leaving it unchanged”并跳过（`.github/workflows/release-extras.yml:88-96`）；SBOM 同样按名称跳过（`.github/workflows/release-extras.yml:103-108`）。镜像 digest 文件更严格：已有文件内容与本次 digest 相同才跳过，不同则拒绝覆盖（`.github/workflows/release-extras.yml:242-261`）。
-4. 发布前断言把“draft 当前已有资产名”和“announce 即将上传的本地 artifacts 文件名”合并，再交给 `.github/scripts/check-release-assets.sh`（`.github/workflows/release-extras.yml:281-299`）。校验脚本从 dist manifest 的 `.artifacts` 派生 dist 清单，再补上三个 extras 名称（`.github/scripts/check-release-assets.sh:19-33`），但实际比较方式是逐项 `grep -Fxq` 查找资产名（`.github/scripts/check-release-assets.sh:41-48`），不比较资产内容或校验哈希值。
+3. 随后生成 CycloneDX SBOM，把当前 run 生成的 checksum 汇总文件 `sha256.sum` 复制成 `SHA256SUMS` 并附加这两个 extras，再解析、验证和记录 GHCR 镜像 digest。extras 资产不是无条件覆盖。`SHA256SUMS` 只在 draft 上不存在同名资产时上传，同名时输出“leaving it unchanged”并跳过（`.github/workflows/release-extras.yml:88-96`）；SBOM 同样按名称跳过（`.github/workflows/release-extras.yml:103-108`）。版本化镜像引用与固定名 `stuntdouble-image.txt` 内容相同：已有文件与本次 digest 相同才跳过，不同则拒绝覆盖（`.github/workflows/release-extras.yml:242-261`）。
+4. 发布前断言把“draft 当前已有资产名”和“announce 即将上传的本地 artifacts 文件名”合并，再交给 `.github/scripts/check-release-assets.sh`（`.github/workflows/release-extras.yml:281-299`）。校验脚本从 dist manifest 的 `.artifacts` 派生 dist 清单，再补上 `SHA256SUMS`、SBOM、版本化镜像引用与固定名 `stuntdouble-image.txt`（`.github/scripts/check-release-assets.sh:19-35`），但实际比较方式是逐项 `grep -Fxq` 查找资产名（`.github/scripts/check-release-assets.sh:43-50`），不比较资产内容或校验哈希值。
 5. announce 只在 `release-extras` 为 `skipped` 或 `success` 时运行（`.github/workflows/release.yml:326`），并在同一个 bash 步骤中先执行 `gh release upload ... artifacts/*`，再执行 `gh release edit ... --draft=false`（`.github/workflows/release.yml:342-354`）。upload 失败会阻止后续 undraft。
 
 这套编排解决了“验证失败前不得公开”的问题，但跨 workflow run 重试还有一个状态问题：draft 和它已附加的 extras 会留在 GitHub Release 上，而每次重新 dispatch `release.yml` 都会重新构建或重新取得该 run 的 dist artifacts。`ensure-draft-release.sh` 会接受已有 draft，因此直接重跑时，`release-extras` 可能在名称相同的旧 `SHA256SUMS`/SBOM 上跳过上传，随后 announce 又上传本次 run 的新 dist 产物。名称集合断言仍会通过，因为旧 extras 和新 dist 产物的名字都在。
@@ -114,7 +114,7 @@ gh release view "$tag" --json isDraft,publishedAt,assets
 gh run view 36581347954 --json status,conclusion,jobs
 ```
 
-期望状态是 workflow run 成功、`isDraft` 为 `false`，且资产同时包含 dist manifest 声明的产物、`SHA256SUMS`、`stuntdouble-<version>.cdx.json` 和 `stuntdouble-<version>-image.txt`。
+期望状态是 workflow run 成功、`isDraft` 为 `false`，且资产同时包含 dist manifest 声明的产物、`SHA256SUMS`、`stuntdouble-<version>.cdx.json`、`stuntdouble-<version>-image.txt` 和 `stuntdouble-image.txt`。
 
 **错误恢复：保留旧 draft 直接 dispatch。** 不要执行：
 

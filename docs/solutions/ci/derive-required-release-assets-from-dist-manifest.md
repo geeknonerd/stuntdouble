@@ -1,7 +1,7 @@
 ---
 title: "Derive required release assets from the cargo-dist manifest"
 date: 2026-09-29
-last_updated: 2026-10-22
+last_updated: 2026-12-09
 category: ci
 module: release-extras asset verification
 problem_type: workflow_issue
@@ -47,13 +47,13 @@ tags: [release-assets, cargo-dist, dist-manifest, single-source-of-truth, releas
 
    这一行位于 `.github/scripts/check-release-assets.sh:27`。不要在工作流或文档中再复制 `ctx-api-v1.d.ts`、三个平台归档、逐文件 `.sha256`、源码归档、`sha256.sum` 等名单。
 
-2. **只静态声明 release-extras 自己生成的 3 项。** 脚本在 `.github/scripts/check-release-assets.sh:29-32` 声明 `SHA256SUMS`、`stuntdouble-${version}.cdx.json`、`stuntdouble-${version}-image.txt`。它们分别由 checksum 步骤（`.github/workflows/release-extras.yml:85-96`）、SBOM 步骤（`.github/workflows/release-extras.yml:65-83`、`:98-108`）和镜像引用步骤（`.github/workflows/release-extras.yml:242-261`）产生或附加。会话实测：这些 extras 资产不出现在 dist manifest 中，所以脚本必须补这一小段；但只应补“dist 之外、本 job 自产”的部分。
+2. **只静态声明 release-extras 自己生成的资产。** 脚本在 `.github/scripts/check-release-assets.sh:29-33` 声明 `SHA256SUMS`、`stuntdouble-${version}.cdx.json`、`stuntdouble-${version}-image.txt` 与固定名 `stuntdouble-image.txt`。它们分别由 checksum 步骤（`.github/workflows/release-extras.yml:85-96`）、SBOM 步骤（`.github/workflows/release-extras.yml:65-83`、`:98-108`）和镜像引用步骤（`.github/workflows/release-extras.yml:242-261`）产生或附加；固定名资产与版本化镜像引用内容相同，供 README 从 `releases/latest/download/` 稳定读取。会话实测：这些 extras 资产不出现在 dist manifest 中，所以脚本必须补这一小段；但只应补“dist 之外、本 job 自产”的部分。
 
 3. **`.artifacts` 为空必须 fail closed，不能让空集合通过。** `required_assets()` 在 `.artifacts` 长度为 0 时输出 `the dist manifest declares no artifacts to verify` 并返回 1（`.github/scripts/check-release-assets.sh:21-24`）；`check()` 传播该失败（`.github/scripts/check-release-assets.sh:38-40`）。这覆盖 manifest 生成或解析异常导致空对象的情况，不要用 `|| true` 绕过。
 
 4. **把断言作为公开前的发布闸门。** release-extras 读取 draft 的实际资产名与本次 run 的本地 artifacts 后调用脚本（`.github/workflows/release-extras.yml:281-299`）；脚本逐项用 `grep -Fxq` 检查并汇总全部 `missing`（`.github/scripts/check-release-assets.sh:41-48`）。该 job 是 cargo-dist publish job（`dist-workspace.toml:35`），在 announce 公开 Release 之前运行；失败或取消时 Release 保持 draft；draft 生命周期由 `ensure-draft-release.sh` 守门，不再有 Withdraw 步骤（`docs/development.md:67-68`）。断言失败不能让流程带着不完整 Release 正常结束。注意这只是名称集合断言，不比较内容代际；失败/取消后重跑必须先删除残留 draft，见 [delete-draft-before-rerunning-release-workflow.md](delete-draft-before-rerunning-release-workflow.md)。
 
-5. **用 `--self-test` 覆盖“新增声明应通过”和“缺声明必须失败”，并放进必需的 `test` job。** self-test 构造包含虚构 `ctx-api-v2.d.ts` 的 plan（`.github/scripts/check-release-assets.sh:57-65`），完整 actual 应通过（`.github/scripts/check-release-assets.sh:67-80`）；随后从 actual 删除该文件，检查必须失败（`.github/scripts/check-release-assets.sh:82-95`），全部通过时输出 `self-test passed`（`.github/scripts/check-release-assets.sh:98`）。CI 的 `test` job 通过 `Test the release scripts` step 运行它（`.github/workflows/ci.yml`）。`ctx-api-v2.d.ts` 只是测试夹具，不代表仓库已经支持 apiVersion 2。
+5. **用 `--self-test` 覆盖“新增声明应通过”和“缺声明必须失败”，并放进必需的 `test` job。** self-test 构造包含虚构 `ctx-api-v2.d.ts` 的 plan，完整 actual 应通过；随后分别从 actual 删除该文件与固定名 `stuntdouble-image.txt`，检查都必须失败，全部通过时输出 `self-test passed`。CI 的 `test` job 通过 `Test the release scripts` step 运行它（`.github/workflows/ci.yml`）。`ctx-api-v2.d.ts` 只是测试夹具，不代表仓库已经支持 apiVersion 2。
 
 6. **文档只描述来源与例外，不复制派生清单。** `docs/development.md:91` 指定脚本为权威来源，并单独列出 release-extras 自产资产；ADR 0012 的 #43 修订记录同一决策（`plans/adr/0012-release-artifacts-and-supply-chain.md:79-85`）。新增类型定义时应先进入 `dist.extra-artifacts`（`dist-workspace.toml:46-48`），由 manifest 派生覆盖，而不是再次编辑发布工作流内的数组。
 
@@ -64,7 +64,7 @@ tags: [release-assets, cargo-dist, dist-manifest, single-source-of-truth, releas
 - **空集合 fail closed 防止“零资产也通过”。** 如果没有显式判空，`.artifacts | keys[]` 没有任何输出，循环可能不执行并返回成功；当前实现用明确错误阻断这条路径（`.github/scripts/check-release-assets.sh:21-24`）。
 - **self-test 让发布逻辑进入常规 CI。** 正例证明新声明会自动成为必需资产，负例证明漏传会失败；否则脚本改动只能等到真实发布才暴露。
 - **draft 编排让发布闸门有实际后果。** announce 只在 `release-extras` 成功（或 prerelease 跳过）后运行，且同一个 bash 步先 upload、后 `--draft=false`；upload 失败即中止，因此失败或取消不会公开 Release（`.github/workflows/release.yml:326`、`:342-354`）。但失败或取消会留下已附加资产的 draft，重跑前必须整只删除，见 [delete-draft-before-rerunning-release-workflow.md](delete-draft-before-rerunning-release-workflow.md)。
-- **静态三项没有被“派生”错误吞掉。** manifest 只描述 dist 产物；release-extras 自产的 checksum、SBOM 和镜像引用不在其中，因此仍需在脚本中显式声明并在 self-test 中覆盖。
+- **静态 extras 没有被“派生”错误吞掉。** manifest 只描述 dist 产物；release-extras 自产的 checksum、SBOM、版本化镜像引用与固定名镜像引用不在其中，因此仍需在脚本中显式声明并在 self-test 中覆盖。
 
 ## 何时适用（When to Apply）
 
@@ -105,9 +105,9 @@ gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
 ./.github/scripts/check-release-assets.sh "$plan_file" "$actual_file" "$version"
 ```
 
-脚本内部先执行 `jq -r '.artifacts | keys[]' "$plan_file"`，再补 `SHA256SUMS`、`stuntdouble-${version}.cdx.json`、`stuntdouble-${version}-image.txt`。
+脚本内部先执行 `jq -r '.artifacts | keys[]' "$plan_file"`，再补 `SHA256SUMS`、`stuntdouble-${version}.cdx.json`、`stuntdouble-${version}-image.txt`、`stuntdouble-image.txt`。
 
-**self-test 的正例夹具。** plan 虚构新增 `ctx-api-v2.d.ts`；actual 同时包含 dist 产物与 release-extras 自产三项时，检查应通过（摘自 `.github/scripts/check-release-assets.sh:57-74`）：
+**self-test 的正例夹具。** plan 虚构新增 `ctx-api-v2.d.ts`；actual 同时包含 dist 产物与 release-extras 自产 extras 时，检查应通过：
 
 ```json
 {
@@ -126,6 +126,7 @@ stuntdouble-x86_64-unknown-linux-gnu.tar.gz
 SHA256SUMS
 stuntdouble-0.5.2.cdx.json
 stuntdouble-0.5.2-image.txt
+stuntdouble-image.txt
 ```
 
 **self-test 的负例夹具。** 从 actual 删除 `ctx-api-v2.d.ts` 后，检查必须返回非零并输出缺项（摘自 `.github/scripts/check-release-assets.sh:82-95`）：

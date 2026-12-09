@@ -160,7 +160,7 @@ root = "./files"
 ```sh
 image_ref="$(curl -fsSL https://github.com/geeknonerd/stuntdouble/releases/latest/download/stuntdouble-image.txt)"
 docker pull "$image_ref"
-docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fxq "$image_ref"
+docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fq "@${image_ref##*@}" &&
 docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD:/etc/stuntdouble:ro" \
   "$image_ref"
