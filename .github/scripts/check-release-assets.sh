@@ -29,7 +29,8 @@ required_assets() {
   printf '%s\n' \
     "SHA256SUMS" \
     "stuntdouble-${version}.cdx.json" \
-    "stuntdouble-${version}-image.txt"
+    "stuntdouble-${version}-image.txt" \
+    "stuntdouble-image.txt"
 }
 
 check() {
@@ -71,6 +72,7 @@ stuntdouble-x86_64-unknown-linux-gnu.tar.gz
 SHA256SUMS
 stuntdouble-0.5.2.cdx.json
 stuntdouble-0.5.2-image.txt
+stuntdouble-image.txt
 EOF
 
   if ! check "$plan" "$actual" 0.5.2; then
@@ -90,6 +92,22 @@ EOF
 
   if check "$plan" "$actual" 0.5.2; then
     echo "self-test: a declared artifact missing from the release must fail" >&2
+    rm -rf "$tmp"
+    return 1
+  fi
+
+  # The stable image reference is missing from an otherwise complete release.
+  cat > "$actual" <<'EOF'
+ctx-api-v1.d.ts
+ctx-api-v2.d.ts
+stuntdouble-x86_64-unknown-linux-gnu.tar.gz
+SHA256SUMS
+stuntdouble-0.5.2.cdx.json
+stuntdouble-0.5.2-image.txt
+EOF
+
+  if check "$plan" "$actual" 0.5.2; then
+    echo "self-test: a missing stable image reference must fail" >&2
     rm -rf "$tmp"
     return 1
   fi

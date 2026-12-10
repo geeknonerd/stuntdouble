@@ -246,19 +246,20 @@ jobs:
           DIGEST: ${{ steps.container-digest.outputs.digest }}
         run: |
           set -euo pipefail
-          asset="stuntdouble-${TAG#v}-image.txt"
           reference="ghcr.io/${GITHUB_REPOSITORY}:${TAG}@${DIGEST}"
-          existing="$(mktemp -d)"
-          if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$existing" 2>/dev/null; then
-            if diff -q <(printf '%s\n' "$reference") "$existing/$asset" >/dev/null; then
-              echo "$asset already matches $DIGEST; leaving it unchanged."
-              exit 0
+          for asset in "stuntdouble-${TAG#v}-image.txt" "stuntdouble-image.txt"; do
+            existing="$(mktemp -d)"
+            if gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$asset" --dir "$existing" 2>/dev/null; then
+              if diff -q <(printf '%s\n' "$reference") "$existing/$asset" >/dev/null; then
+                echo "$asset already matches $DIGEST; leaving it unchanged."
+                continue
+              fi
+              echo "$asset already exists with a different digest; refusing to overwrite" >&2
+              exit 1
             fi
-            echo "$asset already exists with a different digest; refusing to overwrite" >&2
-            exit 1
-          fi
-          printf '%s\n' "$reference" > "$asset"
-          gh release upload "$TAG" "$asset" --repo "$GITHUB_REPOSITORY"
+            printf '%s\n' "$reference" > "$asset"
+            gh release upload "$TAG" "$asset" --repo "$GITHUB_REPOSITORY"
+          done
 
       - name: Verify the binary attestation
         run: |

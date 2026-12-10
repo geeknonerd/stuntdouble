@@ -81,7 +81,7 @@ T9 的发布工作流已落地，执行时补充以下约束：
 
 「T9 实施修订」曾把资产清单单一来源列为后续硬化项。现落地为：
 
-- `release-extras` 的必需资产断言不再硬编码文件名：`.github/scripts/check-release-assets.sh` 从 dist manifest（plan job 的 `artifacts` 字段）派生全部 dist 产物，仅静态声明 release-extras 自产资产（`SHA256SUMS`、`stuntdouble-<version>.cdx.json`、`stuntdouble-<version>-image.txt`）。
+- `release-extras` 的必需资产断言不再硬编码文件名：`.github/scripts/check-release-assets.sh` 从 dist manifest（plan job 的 `artifacts` 字段）派生全部 dist 产物，仅静态声明 release-extras 自产资产（`SHA256SUMS`、`stuntdouble-<version>.cdx.json`、`stuntdouble-<version>-image.txt`、`stuntdouble-image.txt`）。
 - 新增受支持 `apiVersion` 的类型定义或新资产类别无需再编辑工作流内的清单；dist manifest 未声明任何产物时 fail closed。
 - `ci.yml` 的 `test` job 运行脚本 `--self-test`：新声明产物随发布附加时通过、缺失时失败。
 
@@ -96,3 +96,12 @@ T9 的发布工作流已落地，执行时补充以下约束：
 - 已核实 plan job 的 `dist host --steps=create` 不会绕过 draft 编排提前公开 Release：cargo-dist 0.33.0 的 `host.rs` 中该步骤只刷新 manifest 的 hosting 元数据，真正的创建/编辑命令由 CI 模板生成；`create-release = false` 时模板假定 draft 已存在，只执行 `gh release upload` + `gh release edit --draft=false`。
 - 失败恢复命令与自动化触发路径统一为 `gh workflow run release.yml --ref <tag> -f tag=<tag>`（`release-plz.yml` 的 dispatch 使用同一形式），确保 `release-build-setup.yml` 的 tag 断言通过；draft 生命周期封装为 `.github/scripts/ensure-draft-release.sh`，其 `--self-test` 由 `ci.yml` 的 test job 运行。
 - 校验：cargo-dist 0.33.0 `dist generate` 生成结构已实测；`.github/scripts/check-release-assets.sh` 的 `--self-test` 与“完整/缺失”两种模拟断言通过。取消演练已于 2026-09-29 随 v0.5.3 首次真实发布执行：run 36580305336 在 draft 阶段取消后 `isDraft` 仍为 `true`，删除 draft 后重跑 run 36581347954 完整发布（见 `docs/development.md`「失败路径演练」）。升级 cargo-dist 后按该节的「结构检查」确认 announce 的清理与上传语义仍匹配断言的 `find` 模式。
+
+## 稳定镜像引用修订（2026-12-09）
+
+README 的容器示例曾写死版本 tag，每次发版后都会与最新 Release 漂移。为让文档稳定指向当前发布镜像，同时保留 digest 固定：
+
+- 每个 Release 同时附加版本化 `stuntdouble-<version>-image.txt` 与固定名 `stuntdouble-image.txt`，内容均为该版本的 `name@sha256:...` 引用。
+- 固定名资产由 `releases/latest/download/stuntdouble-image.txt` 提供稳定下载地址；README 读取后先校验本地镜像的 RepoDigest 与该引用一致，再启动容器。
+- 不发布可变的 `latest` 镜像标签。固定名资产只随 Release 变化，镜像引用仍由 digest 固定；文档中的命令不得只写 tag 而不写 digest。
+- `release-extras` 重跑时若已有同名资产且 digest 不同则拒绝覆盖；`check-release-assets.sh` 把固定名资产列为必需项，并以自测保证缺失时失败。

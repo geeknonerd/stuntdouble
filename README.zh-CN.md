@@ -158,12 +158,15 @@ root = "./files"
 将引用到的 `files/` 目录与路由脚本放在 `stuntdouble.toml` 所在的项目目录中。在 macOS 或 Linux 终端进入该目录后运行：
 
 ```sh
+image_ref="$(curl -fsSL https://github.com/geeknonerd/stuntdouble/releases/latest/download/stuntdouble-image.txt)"
+docker pull "$image_ref"
+docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image_ref" | grep -Fq "@${image_ref##*@}" &&
 docker run --rm -p 127.0.0.1:8080:8080 \
   -v "$PWD:/etc/stuntdouble:ro" \
-  ghcr.io/geeknonerd/stuntdouble:v1.9.7
+  "$image_ref"
 ```
 
-镜像从 `/etc/stuntdouble/stuntdouble.toml` 读取配置，并监听 `8080` 端口。
+每次 Release 都会附带 `stuntdouble-image.txt`，内容指向该版本的 `name@sha256:...` 镜像。`docker inspect` 校验本地镜像与已发布 digest 一致后才启动；镜像从 `/etc/stuntdouble/stuntdouble.toml` 读取配置，并监听 `8080` 端口。
 
 ### 从源码构建（贡献者）
 
