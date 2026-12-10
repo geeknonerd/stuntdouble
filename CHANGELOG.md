@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.9](https://github.com/geeknonerd/stuntdouble/compare/v1.9.8...v1.9.9) - 2026-12-10
+
+### Fixed
+
+- *(release)* publish a stable container image reference ([#273](https://github.com/geeknonerd/stuntdouble/pull/273))
+
 ## [1.9.8](https://github.com/geeknonerd/stuntdouble/compare/v1.9.7...v1.9.8) - 2026-12-09
 
 ### Fixed
