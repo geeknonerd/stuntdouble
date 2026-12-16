@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.12](https://github.com/geeknonerd/stuntdouble/compare/v1.9.11...v1.9.12) - 2026-12-16
+
+### Other
+
+- update Cargo.lock dependencies
+
 ## [1.9.11](https://github.com/geeknonerd/stuntdouble/compare/v1.9.10...v1.9.11) - 2026-12-16
 
 ### Fixed
