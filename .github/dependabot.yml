@@ -7,6 +7,10 @@ updates:
       day: sunday
       time: "04:00"
     open-pull-requests-limit: 5
+    # Keep root dependency updates on chore(deps) so release-plz opens a
+    # patch release for dependency and security fixes; see docs/development.md.
+    commit-message:
+      prefix: "chore(deps)"
     groups:
       patch:
         patterns:

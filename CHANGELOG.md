@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Other
 
 - update Cargo.lock dependencies
+- *(actions)* bump the actions group with 2 updates ([#278](https://github.com/geeknonerd/stuntdouble/pull/278))
+- *(spike)* bump the patch group in `research/spikes/175-shared-state-ipc` with 2 updates ([#277](https://github.com/geeknonerd/stuntdouble/pull/277))
 
 ## [1.9.9](https://github.com/geeknonerd/stuntdouble/compare/v1.9.8...v1.9.9) - 2026-12-10
 
