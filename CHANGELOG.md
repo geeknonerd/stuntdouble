@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.11](https://github.com/geeknonerd/stuntdouble/compare/v1.9.10...v1.9.11) - 2026-12-16
+
+### Fixed
+
+- *(release)* align dependabot prefix and changelog ([#280](https://github.com/geeknonerd/stuntdouble/pull/280))
+
 ## [1.9.10](https://github.com/geeknonerd/stuntdouble/compare/v1.9.9...v1.9.10) - 2026-12-14
 
 ### Other
